@@ -1,6 +1,8 @@
 import telos
 
 import argparse
+import traceback
+import pandas as pd
 from pathlib import Path
 from telos import process
 
@@ -16,5 +18,24 @@ def main():
 
     args = parser.parse_args()
 
-    # Call the processor.
-    process.main(args)
+    try:
+
+        df_dict = process.main(args)
+
+    except Exception as e:
+
+        # Print the exception
+        print(f"An unexpected error occurred: {e}\n")
+
+        # Print the traceback when in debug mode
+        if args.debug:
+            traceback.print_exc()
+            print()
+            
+    else:
+        with pd.ExcelWriter(args.output, engine="openpyxl") as writer:
+            for key, df in df_dict.items():
+                df.to_excel(writer, sheet_name=key, index=False)
+
+    finally:
+        print("Complete!")
