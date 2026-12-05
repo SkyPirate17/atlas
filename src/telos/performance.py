@@ -8,6 +8,12 @@ from pathlib import Path
 import numpy as np
 from dataclasses import dataclass
 
+def pph(bsfc, max_bhp, percent_bhp):
+    return bsfc*max_bhp*percent_bhp
+
+def ff(pph):
+    return pph/6
+
 def startup(args: argparse.Namespace):
 
     case = {
@@ -29,6 +35,7 @@ def startup(args: argparse.Namespace):
         "%BHP": "percent",
         "FF": "gph",
         "TAS": "knots",
+        "GS": "knots",
         "Time": "hh:mm",
         "Fuel": "gal",
         "Distance": "nmi",
@@ -47,15 +54,13 @@ def startup(args: argparse.Namespace):
         minimum_rpm = airplane["minimum_rpm"]["value"]
         bsfc = airplane["bsfc"]["value"]
         percent_bhp = minimum_rpm / maximum_rpm
-
-        # Segment fuel flow and true airspeed
-        ff = bsfc * maximum_bhp * percent_bhp * (1 / 6) # 1/6 converts PPH to GPH
         tas = 0
 
-        # Segment time, fuel, and distance
-        time = dt.timedelta(hours=0, minutes=15)
-        fuel = ff * (time.total_seconds() / 3600) # second term converts time to hours
-        dist = tas * (time.total_seconds() / 3600)
+        # Segment fuel flow and ground speed
+        ff = bsfc * maximum_bhp * percent_bhp * (1 / 6) # 1/6 converts PPH to GPH
+        gs = tas
+
+        ete, fuel, dist = segment(ete, ff, gs)
 
         percent_bhp = round(percent_bhp*100, 0)
         ff = round(ff, 1)
@@ -73,9 +78,6 @@ def startup(args: argparse.Namespace):
             "%BHP": percent_bhp,
             "FF": ff,
             "TAS": tas,
-            "Time": "00:15",
-            "Fuel": fuel,
-            "Distance": dist,
         }
 
         # Append data to list of rows
@@ -84,7 +86,7 @@ def startup(args: argparse.Namespace):
     # Create dataframe
     df = pd.DataFrame(rows, columns=header.keys())
 
-    return df
+    return header, rows
 
 def climb(args: argparse.Namespace):
 
@@ -170,6 +172,12 @@ def shutdown(args: argparse.Namespace):
 
     return df
 
+def segment(df, ete, ff, gs):
+
+    fuel = ff*ete
+    dist = gs*ete
+
+    return df
 
 @dataclass
 class Performance:

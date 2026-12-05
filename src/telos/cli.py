@@ -1,4 +1,4 @@
-import telos
+from telos import *
 
 import argparse
 import traceback
@@ -9,7 +9,7 @@ from telos import process
 def main():
 
     # Setup CLI argument parser
-    parser = argparse.ArgumentParser(description=f"{telos.__title__} {telos.__version__}", formatter_class=argparse.ArgumentDefaultsHelpFormatter)
+    parser = argparse.ArgumentParser(description=f"{__title__} {__version__}", formatter_class=argparse.ArgumentDefaultsHelpFormatter)
     
     parser.add_argument("-i", "--input", type=Path, required=False, help="specifies the input file")
     parser.add_argument("-o", "--output", type=Path, required=False, help="specifies the output Excel workbook (.xlsx)")
