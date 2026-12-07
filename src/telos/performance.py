@@ -1,183 +1,144 @@
-import argparse
-import tomllib
 import datetime as dt
 import pandas as pd
-from pathlib import Path
-
 
 import numpy as np
 from dataclasses import dataclass
 
-def pph(bsfc, max_bhp, percent_bhp):
-    return bsfc*max_bhp*percent_bhp
+FUEL_DENSITY = 6.0 # pounds per gallon
 
-def ff(pph):
-    return pph/6
-
-def startup(args: argparse.Namespace):
-
-    case = {
-        "airplanes": [
-            Path(r"D:\Users\jgros\Documents\Github\atlas\src\telos\data\airplanes\c150m.toml"),
-            Path(r"D:\Users\jgros\Documents\GitHub\atlas\src\telos\data\airplanes\c152.toml"), 
-            Path(r"D:\Users\jgros\Documents\GitHub\atlas\src\telos\data\airplanes\aa5a.toml"),
-            Path(r"D:\Users\jgros\Documents\GitHub\atlas\src\telos\data\airplanes\aa5b.toml"),
-        ]
-    }
+def startup(name: str, ete: dt.timedelta, bhp: float, bsfc: float) -> pd.DataFrame:
 
     header = {
-        "Airplane": "None",
-        "Mission": "None",
-        "Maximum BHP": "bhp",
-        "Maximum RPM": "rpm",
-        "Minimum RPM": "rpm",
+        "Name": "none",
+        "ETE": "hh:mm",
+        "BHP": "bhp",
         "BSFC": "lb/hp-hr",
-        "%BHP": "percent",
         "FF": "gph",
-        "TAS": "knots",
         "GS": "knots",
         "Time": "hh:mm",
         "Fuel": "gal",
-        "Distance": "nmi",
+        "Dist": "nmi",
     }
 
     rows = [header]
 
-    for i in case["airplanes"]:
+    # Intermediate
+    ff = bsfc * bhp / FUEL_DENSITY
+    gs = 0
 
-        with open(i, "rb") as f:
-            airplane = tomllib.load(f)
+    # Output
+    time = str(ete).rsplit(':', 1)[0]
+    fuel = (ete.total_seconds() / 3600) * ff
+    dist = (ete.total_seconds() / 3600) * gs
 
-        name = airplane["name"]
-        maximum_bhp = airplane["maximum_bhp"]["value"]
-        maximum_rpm = airplane["maximum_rpm"]["value"]
-        minimum_rpm = airplane["minimum_rpm"]["value"]
-        bsfc = airplane["bsfc"]["value"]
-        percent_bhp = minimum_rpm / maximum_rpm
-        tas = 0
+    # Organize the data
+    data = {
+        "Name": name,
+        "ETE": time,
+        "BHP": round(bhp, 0),
+        "BSFC": round(bsfc, 2),
+        "FF": round(ff, 1),
+        "GS": round(gs, 0),
+        "Time": time,
+        "Fuel": round(fuel, 1),
+        "Dist": round(dist, 1),
+    }
 
-        # Segment fuel flow and ground speed
-        ff = bsfc * maximum_bhp * percent_bhp * (1 / 6) # 1/6 converts PPH to GPH
-        gs = tas
-
-        ete, fuel, dist = segment(ete, ff, gs)
-
-        percent_bhp = round(percent_bhp*100, 0)
-        ff = round(ff, 1)
-        fuel = round(fuel, 1)
-        dist = round(dist, 0)
-
-        # Organize the data
-        data = {
-            "Airplane": name,
-            "Mission": "IYK-CHD (Std.)",
-            "Maximum BHP": maximum_bhp,
-            "Maximum RPM": maximum_rpm,
-            "Minimum RPM": minimum_rpm,
-            "BSFC": bsfc,
-            "%BHP": percent_bhp,
-            "FF": ff,
-            "TAS": tas,
-        }
-
-        # Append data to list of rows
-        rows.append(data)
+    # Append data to list of rows
+    rows.append(data)
 
     # Create dataframe
     df = pd.DataFrame(rows, columns=header.keys())
 
-    return header, rows
+    return df
 
-def climb(args: argparse.Namespace):
-
-    case = {
-        "airplanes": [
-            Path(r"D:\Users\jgros\Documents\Github\atlas\src\telos\data\airplanes\c150m.toml"),
-            Path(r"D:\Users\jgros\Documents\GitHub\atlas\src\telos\data\airplanes\c152.toml"), 
-            Path(r"D:\Users\jgros\Documents\GitHub\atlas\src\telos\data\airplanes\aa5a.toml"),
-            Path(r"D:\Users\jgros\Documents\GitHub\atlas\src\telos\data\airplanes\aa5b.toml"),
-        ]
-    }
+def climb(name: str, h: tuple, bhp: float, bsfc: float, cas: float):
 
     header = {
-        "Airplane": "None",
-        "Mission": "None",
+        "Name": "none",
         "h_0": "ft",
         "h_1": "ft",
+        "BHP": "bhp",
+        "BSFC": "lb/hp-hr",
         "ROC_0": "ft/min",
         "ROC_1": "ft/min",
         "t_0": "hh:mm",
         "t_1": "hh:mm",
-        "Maximum BHP": "bhp",
-        "BSFC": "lb/hp-hr",
-        "%BHP": "percent",
+        "ETE": "hh:mm",
         "FF": "gph",
-        "TAS": "knots",
+        "GS": "knots",
         "Time": "hh:mm",
         "Fuel": "gal",
-        "Distance": "nmi",
+        "Dist": "nmi",
     }
 
     rows = [header]
 
-    for i in case["airplanes"]:
+    # Intermediate
+    roc = [600, 300]
+    t = [0, 0.5]
+    # roc = [b0 + b1*x1 + b2*x2 for altitude in h]
+    # t = [(1/b2)*ln(roc)/(b0 + b1*x1) for altitude in h]
 
-        with open(i, "rb") as f:
-            airplane = tomllib.load(f)
+    ete = t[1] - t[0]
 
-        name = airplane["name"]
+    ff = bhp * bsfc / FUEL_DENSITY
+    tas = cas
+    gs = tas
 
-        data = {
-            "Airplane": name,
-            "Mission": "IYK-CHD (Std.)",
-            "h_0": None,
-            "h_1": None,
-            "Maximum BHP": None,
-            "BSFC": None,
-            "%BHP": None,
-            "FF": None,
-            "TAS": None,
-            "Time": None,
-            "Fuel": None,
-            "Distance": None,
-        }
+    # Output
+    time = ete
+    fuel = ete * ff
+    dist = ete * gs
 
-        rows.append(data)
+    # Organize the data
+    data = {
+        "Name": name,
+        "h_0": h[0],
+        "h_1": h[1],
+        "BHP": bhp,
+        "BSFC": bsfc,
+        "ROC_0": roc[0],
+        "ROC_1": roc[1],
+        "t_0": t[0],
+        "t_1": t[1],
+        "ETE": ete,
+        "FF": ff,
+        "GS": gs,
+        "Time": time,
+        "Fuel": fuel,
+        "Dist": dist,
+    }
+
+    rows.append(data)
 
     df = pd.DataFrame(rows, columns=header.keys())
 
     return df
 
-def cruise(args: argparse.Namespace):
+# def cruise(args: argparse.Namespace):
 
-    df = pd.DataFrame()
+#     df = pd.DataFrame()
 
-    return df
+#     return df
 
-def loiter(args: argparse.Namespace):
+# def loiter(args: argparse.Namespace):
 
-    df = pd.DataFrame()
+#     df = pd.DataFrame()
 
-    return df
+#     return df
 
-def reserve(args: argparse.Namespace):
+# def reserve(args: argparse.Namespace):
 
-    df = pd.DataFrame()
+#     df = pd.DataFrame()
 
-    return df
+#     return df
 
-def shutdown(args: argparse.Namespace):
+# def shutdown(args: argparse.Namespace):
 
-    df = pd.DataFrame()
+#     df = pd.DataFrame()
 
-    return df
-
-def segment(df, ete, ff, gs):
-
-    fuel = ff*ete
-    dist = gs*ete
-
-    return df
+#     return df
 
 @dataclass
 class Performance:

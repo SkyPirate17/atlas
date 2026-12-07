@@ -1,6 +1,6 @@
-import sys
-
 from telos import cli, gui
+
+import sys
 
 if __name__ == "__main__":
 
