@@ -1,4 +1,4 @@
-from telos.performance import startup, climb #, cruise, loiter, reserve, shutdown
+from telos.core.performance import startup, climb #, cruise, loiter, reserve, shutdown
 
 import tomllib
 import datetime as dt

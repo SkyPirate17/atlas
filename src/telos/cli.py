@@ -1,5 +1,5 @@
 from telos import *
-from telos import process
+from telos.core import process
 
 import argparse
 import traceback
