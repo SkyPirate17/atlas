@@ -1,7 +1,5 @@
-from telos.core import *
-
-from .performance import climb
 from .startup import startup
+from .climb import climb
 from .utils import to_namespace, concatenate_df_dict_by_key, export_df_dict_by_key
 
 import tomllib
