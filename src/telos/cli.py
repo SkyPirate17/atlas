@@ -1,5 +1,5 @@
 from telos import *
-from telos.core import process
+from telos import core
 
 import argparse
 import traceback
@@ -28,7 +28,7 @@ def main():
     try:
 
         # Run the processor
-        process.main(input_path, output_path, debug)
+        core.main(input_path, output_path, debug)
 
     except Exception as e:
 
