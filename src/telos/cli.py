@@ -3,12 +3,11 @@ from telos import core
 
 import argparse
 import traceback
-import pandas as pd
 from pathlib import Path
 
 def main():
 
-    print(f"{__title__} {__version__}")
+    print(f"\n{__title__} {__version__}\n")
 
     # Setup CLI argument parser
     parser = argparse.ArgumentParser(formatter_class=argparse.ArgumentDefaultsHelpFormatter)
@@ -42,4 +41,4 @@ def main():
     finally:
 
         # 
-        print("Complete!")
+        print("Complete!\n")

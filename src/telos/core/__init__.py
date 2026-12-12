@@ -1,1 +1,1 @@
-from .process import main
+from .main import main

@@ -2,6 +2,6 @@ from telos import *
 
 def main():
 
-    print(f"\n{__title__} v{__version__}\n")
+    print(f"\n{__title__} {__version__}\n")
 
     print("GUI mode not implemented.\n")
