@@ -4,8 +4,6 @@ from .summary import create_summary_df
 from .utils import to_namespace, concatenate_df_dict_by_key, export_df_dict_by_key
 
 import tomllib
-import datetime as dt
-import pandas as pd
 from pathlib import Path
 
 def main(input_path, output_path, debug):
@@ -48,8 +46,14 @@ def main(input_path, output_path, debug):
         # Cruise
         # df_cruise = create_cruise_df(airplane_dict=airplane_dict, mission_dict=mission_dict)
         # df_dict["Cruise"].append(df_cruise)
+
+        # Loiter
         # "Loiter": df_loiter,
+
+        # Reserve
         # "Reserve": df_reserve,
+
+        # Taxi, Shutdown
         # "Taxi, Shutdown": df_shutdown,
 
         # Summary
