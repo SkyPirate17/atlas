@@ -1,4 +1,4 @@
-from .startup import startup
+from .startup import create_startup_df
 from .climb import climb
 from .utils import to_namespace, concatenate_df_dict_by_key, export_df_dict_by_key
 
@@ -28,25 +28,16 @@ def main(input_path, output_path, debug):
     }
 
     with open(input_path, "rb") as f:
-        mission = to_namespace(tomllib.load(f))
+        mission_dict = tomllib.load(f)
 
     for i in case["airplanes"]:
 
         with open(i, "rb") as f:
-            airplane = to_namespace(tomllib.load(f))
+            airplane_dict = tomllib.load(f)
 
-        # Statup, taxi, run-up
-        ete = mission.startup.ete
-        hh, mm = ete.split(":")
-        ete = dt.timedelta(hours=int(hh), minutes=int(mm))
-
-        name = airplane.name
-        bhp = airplane.maximum_bhp.value * (airplane.minimum_rpm.value / airplane.maximum_rpm.value)
-        ete = ete
-        bsfc = airplane.bsfc.value
-
-        df_startup = startup(name=name, bhp=bhp, ete=ete, bsfc=bsfc)
-
+        # Startup, Taxi, Run-Up
+        df_startup = create_startup_df(airplane_dict=airplane_dict, mission_dict=mission_dict)
+        
         # Climb
         
 

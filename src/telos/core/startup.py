@@ -3,24 +3,44 @@ import pandas as pd
 
 FUEL_DENSITY = 6.0 # pounds per gal
 
-def startup(name: str, ete: dt.timedelta, bhp: float, bsfc: float) -> pd.DataFrame:
+def create_startup_df(airplane_dict: dict, mission_dict: dict) -> pd.DataFrame:
 
     header = {
         "Name": "none",
         "ETE": "hh:mm",
-        "BHP": "bhp",
+        "Maximum BHP": "bhp",
+        "Maximum RPM": "rpm",
+        "Minimum RPM": "rpm",
         "BSFC": "lb/hp-hr",
+        "%BHP" : "percent",
+        "BHP": "bhp",
+        "PPH": "pph",
         "FF": "gph",
         "GS": "knots",
         "Time": "hh:mm",
         "Fuel": "gal",
         "Dist": "nmi",
     }
-
+    
     rows = [header]
 
+    # Parse ETE to timedelta
+    ete_raw = mission_dict["startup"]["ete"]
+    hh, mm = ete_raw.split(":")
+    ete = dt.timedelta(hours=int(hh), minutes=int(mm))
+
+    # Gather inputs
+    name = airplane_dict["name"]
+    maximum_bhp = airplane_dict["maximum_bhp"]["value"]
+    maximum_rpm = airplane_dict["maximum_rpm"]["value"]
+    minimum_rpm = airplane_dict["minimum_rpm"]["value"]
+    bsfc = airplane_dict["bsfc"]["value"]
+
     # Intermediate
-    ff = bsfc * bhp / FUEL_DENSITY
+    percent_bhp = minimum_rpm / maximum_rpm
+    bhp = maximum_bhp * percent_bhp
+    pph = bsfc * bhp
+    ff = pph / FUEL_DENSITY
     gs = 0
 
     # Output
@@ -31,9 +51,14 @@ def startup(name: str, ete: dt.timedelta, bhp: float, bsfc: float) -> pd.DataFra
     # Organize the data
     data = {
         "Name": name,
-        "ETE": time,
+        "ETE": ete_raw,
+        "Maximum BHP": maximum_bhp,
+        "Maximum RPM": maximum_rpm,
+        "Minimum RPM": minimum_rpm,
+        "BSFC": bsfc,
+        "%BHP": round(percent_bhp*100, 0),
         "BHP": round(bhp, 0),
-        "BSFC": round(bsfc, 2),
+        "PPH": round(pph, 1),
         "FF": round(ff, 1),
         "GS": round(gs, 0),
         "Time": time,
