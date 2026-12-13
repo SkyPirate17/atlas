@@ -1,5 +1,6 @@
 from .startup import create_startup_df
 from .climb import create_climb_df
+from .summary import create_summary_df
 from .utils import to_namespace, concatenate_df_dict_by_key, export_df_dict_by_key
 
 import tomllib
@@ -19,6 +20,7 @@ def main(input_path, output_path, debug):
     }
 
     df_dict = {
+        "Summary": [],
         "Startup, Taxi, Run-Up": [],
         "Climb": [],
         # "Cruise": [],
@@ -49,6 +51,10 @@ def main(input_path, output_path, debug):
         # "Loiter": df_loiter,
         # "Reserve": df_reserve,
         # "Taxi, Shutdown": df_shutdown,
+
+        # Summary
+        df_summary = create_summary_df(df_startup, df_climb)
+        df_dict["Summary"].append(df_summary)
 
     # Combine dataframes
     df_dict = concatenate_df_dict_by_key(df_dict=df_dict)
