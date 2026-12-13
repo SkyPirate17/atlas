@@ -13,6 +13,7 @@ ete = "00:15"
 
 [takeoff]
 airport = "KIYK"
+true_altitude = {value = 2457, units = "ft MSL"}
 qnh = {value = 29.92, units = "inHg"}
 oat = {value = 15, units = "°C"}
 

@@ -2,7 +2,7 @@ import pandas as pd
 
 FUEL_DENSITY = 6.0 # pounds per gallon
 
-def climb(name: str, h: tuple, bhp: float, bsfc: float, cas: float):
+def create_climb_df(airplane_dict: dict, mission_dict: dict) -> pd.DataFrame:
 
     header = {
         "Name": "none",
@@ -24,6 +24,13 @@ def climb(name: str, h: tuple, bhp: float, bsfc: float, cas: float):
 
     rows = [header]
 
+    name = airplane_dict["name"]
+    maximum_bhp = airplane_dict["maximum_bhp"]["value"]
+    bsfc = airplane_dict["bsfc"]["value"]
+    cas = airplane_dict["vy"]["value"]
+    h_0 = mission_dict["takeoff"]["true_altitude"]["value"]
+    h_1 = mission_dict["cruise"]["true_altitude"]["value"]
+
     # Intermediate
     roc = [600, 300]
     t = [0, 0.5]
@@ -32,7 +39,11 @@ def climb(name: str, h: tuple, bhp: float, bsfc: float, cas: float):
 
     ete = t[1] - t[0]
 
-    ff = bhp * bsfc / FUEL_DENSITY
+    
+
+    bhp = maximum_bhp
+    pph = bhp * bsfc
+    ff = pph / FUEL_DENSITY
     tas = cas
     gs = tas
 
@@ -44,8 +55,8 @@ def climb(name: str, h: tuple, bhp: float, bsfc: float, cas: float):
     # Organize the data
     data = {
         "Name": name,
-        "h_0": h[0],
-        "h_1": h[1],
+        "h_0": h_0,
+        "h_1": h_1,
         "BHP": bhp,
         "BSFC": bsfc,
         "ROC_0": roc[0],

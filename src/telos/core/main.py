@@ -1,5 +1,5 @@
 from .startup import create_startup_df
-from .climb import climb
+from .climb import create_climb_df
 from .utils import to_namespace, concatenate_df_dict_by_key, export_df_dict_by_key
 
 import tomllib
@@ -20,7 +20,7 @@ def main(input_path, output_path, debug):
 
     df_dict = {
         "Startup, Taxi, Run-Up": [],
-        # "Climb": [],
+        "Climb": [],
         # "Cruise": [],
         # "Loiter": [],
         # "Reserve": [],
@@ -37,12 +37,12 @@ def main(input_path, output_path, debug):
 
         # Startup, Taxi, Run-Up
         df_startup = create_startup_df(airplane_dict=airplane_dict, mission_dict=mission_dict)
-        
-        # Climb
-        
-
         df_dict["Startup, Taxi, Run-Up"].append(df_startup)
-        # "Climb": df_climb,
+
+        # Climb
+        df_climb = create_climb_df(airplane_dict=airplane_dict, mission_dict=mission_dict)
+        df_dict["Climb"].append(df_climb)
+
         # "Cruise": df_cruise,
         # "Loiter": df_loiter,
         # "Reserve": df_reserve,

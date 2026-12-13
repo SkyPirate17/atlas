@@ -7,11 +7,11 @@ def create_startup_df(airplane_dict: dict, mission_dict: dict) -> pd.DataFrame:
 
     header = {
         "Name": "none",
-        "ETE": "hh:mm",
         "Maximum BHP": "bhp",
         "Maximum RPM": "rpm",
         "Minimum RPM": "rpm",
         "BSFC": "lb/hp-hr",
+        "ETE": "hh:mm",
         "%BHP" : "percent",
         "BHP": "bhp",
         "PPH": "pph",
@@ -51,11 +51,11 @@ def create_startup_df(airplane_dict: dict, mission_dict: dict) -> pd.DataFrame:
     # Organize the data
     data = {
         "Name": name,
-        "ETE": ete_raw,
         "Maximum BHP": maximum_bhp,
         "Maximum RPM": maximum_rpm,
         "Minimum RPM": minimum_rpm,
         "BSFC": bsfc,
+        "ETE": ete_raw,
         "%BHP": round(percent_bhp*100, 0),
         "BHP": round(bhp, 0),
         "PPH": round(pph, 1),

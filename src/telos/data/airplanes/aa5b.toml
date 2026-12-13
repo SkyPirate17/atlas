@@ -32,11 +32,11 @@ value = 56
 units = "KCAS"
 
 [vx]
-value = "70"
+value = 70
 units = "KIAS"
 
 [vy]
-value = "90"
+value = 90
 units = "KIAS"
 
 [maximum_gross_weight]
