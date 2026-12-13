@@ -43,7 +43,9 @@ def main(input_path, output_path, debug):
         df_climb = create_climb_df(airplane_dict=airplane_dict, mission_dict=mission_dict)
         df_dict["Climb"].append(df_climb)
 
-        # "Cruise": df_cruise,
+        # Cruise
+        # df_cruise = create_cruise_df(airplane_dict=airplane_dict, mission_dict=mission_dict)
+        # df_dict["Cruise"].append(df_cruise)
         # "Loiter": df_loiter,
         # "Reserve": df_reserve,
         # "Taxi, Shutdown": df_shutdown,
