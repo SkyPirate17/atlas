@@ -40,7 +40,7 @@ def main(input_path, output_path, debug):
         df_dict["Startup, Taxi, Run-Up"].append(df_startup)
 
         # Climb
-        df_climb = create_climb_df(airplane_dict=airplane_dict, mission_dict=mission_dict)
+        df_climb = create_climb_df(airplane_dict=airplane_dict, mission_dict=mission_dict, gross_weight=1500)
         df_dict["Climb"].append(df_climb)
 
         # Cruise
