@@ -1,5 +1,6 @@
 from .startup import create_startup_df
 from .climb import create_climb_df
+from .shutdown import create_shutdown_df
 from .summary import create_summary_df
 from .utils import to_namespace, concatenate_df_dict_by_key, export_df_dict_by_key
 
@@ -24,7 +25,7 @@ def main(input_path, output_path, debug):
         # "Cruise": [],
         # "Loiter": [],
         # "Reserve": [],
-        # "Taxi, Shutdown": [],
+        "Taxi, Shutdown": [],
     }
 
     with open(input_path, "rb") as f:
@@ -54,10 +55,11 @@ def main(input_path, output_path, debug):
         # "Reserve": df_reserve,
 
         # Taxi, Shutdown
-        # "Taxi, Shutdown": df_shutdown,
+        df_shutdown = create_shutdown_df(airplane_dict=airplane_dict, mission_dict=mission_dict)
+        df_dict["Taxi, Shutdown"].append(df_shutdown)
 
         # Summary
-        df_summary = create_summary_df(df_startup, df_climb)
+        df_summary = create_summary_df(df_startup, df_climb, df_shutdown)
         df_dict["Summary"].append(df_summary)
 
     # Combine dataframes
